@@ -55,6 +55,10 @@ class Resource(StrEnum):
     WATER_INFO = auto()
     WIND_DIRECTION = auto()
     VENTILATOR_JOB_MODE = auto()
+    DUAL_CARE_ENABLE = auto()
+    RESERVATION = auto()
+    CABINET = auto()
+    COURSE = auto()
 
 
 class Property(StrEnum):
@@ -295,6 +299,11 @@ class Property(StrEnum):
     WORT_INFO = auto()
     VENTILATOR_OPERATION_MODE = auto()
     YEAST_INFO = auto()
+    DUAL_CARE_ENABLED = auto()
+    RESERVE_ENABLED = auto()
+    KEEPING_MODE = auto()
+    COURSE_NAME = auto()
+    STOP_COURSE = auto()
 
 
 class Location(StrEnum):

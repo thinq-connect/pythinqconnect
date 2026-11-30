@@ -10,7 +10,7 @@ This SDK is designed to facilitate seamless integration with a range of LGE appl
 * Since 2025, unofficial ThinQ projects—particularly reverse-engineered clients—may change without notice or become unavailable.
 
 # Key Features
-* Profile Retrieval: Access detailed profiles of 27 different home appliances.
+* Profile Retrieval: Access detailed profiles of 31 different home appliances.
 * Device Management: Query and retrieve lists of connected devices and their statuses.
 * Device Control: Execute commands to control your appliances directly through the API.
 * Event Handling: Utilize AWS IoT Core for MQTT connections to receive device events and push notifications via callbacks.
@@ -642,6 +642,50 @@ Empty
 | 49 | room\_temperature       | room\_temperature\_unit                   |
 
 
+### DEVICE\_WASHCOMBO\_MAIN
+
+### Main
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | washer\_operation\_mode     |
+|  3 | mode                    | washer\_mode                |
+|  4 | remote\_control\_enable | remote\_control\_enabled    |
+|  5 | timer                   | remain\_hour                |
+|  6 | timer                   | remain\_minute              |
+|  7 | timer                   | total\_hour                 |
+|  8 | timer                   | total\_minute               |
+|  9 | timer                   | relative\_hour\_to\_stop    |
+| 10 | timer                   | relative\_minute\_to\_stop  |
+| 11 | timer                   | relative\_hour\_to\_start   |
+| 12 | timer                   | relative\_minute\_to\_start |
+| 13 | detergent               | detergent\_setting          |
+| 14 | cycle                   | cycle\_count                |
+
+
+### DEVICE\_WASHCOMBO\_MINI
+
+### Main
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | washer\_operation\_mode     |
+|  3 | mode                    | washer\_mode                |
+|  4 | remote\_control\_enable | remote\_control\_enabled    |
+|  5 | timer                   | remain\_hour                |
+|  6 | timer                   | remain\_minute              |
+|  7 | timer                   | total\_hour                 |
+|  8 | timer                   | total\_minute               |
+|  9 | timer                   | relative\_hour\_to\_stop    |
+| 10 | timer                   | relative\_minute\_to\_stop  |
+| 11 | timer                   | relative\_hour\_to\_start   |
+| 12 | timer                   | relative\_minute\_to\_start |
+| 13 | detergent               | detergent\_setting          |
+| 14 | cycle                   | cycle\_count                |
+
+
 ### DEVICE\_WASHER
 
 ### Main
@@ -650,6 +694,94 @@ Empty
 
 
 ### Sub
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | washer\_operation\_mode     |
+|  3 | remote\_control\_enable | remote\_control\_enabled    |
+|  4 | timer                   | remain\_hour                |
+|  5 | timer                   | remain\_minute              |
+|  6 | timer                   | total\_hour                 |
+|  7 | timer                   | total\_minute               |
+|  8 | timer                   | relative\_hour\_to\_stop    |
+|  9 | timer                   | relative\_minute\_to\_stop  |
+| 10 | timer                   | relative\_hour\_to\_start   |
+| 11 | timer                   | relative\_minute\_to\_start |
+| 12 | detergent               | detergent\_setting          |
+| 13 | cycle                   | cycle\_count                |
+
+
+### DEVICE\_WASHTOWER\_WASHER
+
+### Main
+
+Empty
+
+
+### Sub
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | washer\_operation\_mode     |
+|  3 | remote\_control\_enable | remote\_control\_enabled    |
+|  4 | timer                   | remain\_hour                |
+|  5 | timer                   | remain\_minute              |
+|  6 | timer                   | total\_hour                 |
+|  7 | timer                   | total\_minute               |
+|  8 | timer                   | relative\_hour\_to\_stop    |
+|  9 | timer                   | relative\_minute\_to\_stop  |
+| 10 | timer                   | relative\_hour\_to\_start   |
+| 11 | timer                   | relative\_minute\_to\_start |
+| 12 | detergent               | detergent\_setting          |
+| 13 | cycle                   | cycle\_count                |
+
+
+### DEVICE\_WASHTOWER\_DRYER
+
+### Main
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | dryer\_operation\_mode      |
+|  3 | remote\_control\_enable | remote\_control\_enabled    |
+|  4 | timer                   | remain\_hour                |
+|  5 | timer                   | remain\_minute              |
+|  6 | timer                   | total\_hour                 |
+|  7 | timer                   | total\_minute               |
+|  8 | timer                   | relative\_hour\_to\_stop    |
+|  9 | timer                   | relative\_minute\_to\_stop  |
+| 10 | timer                   | relative\_hour\_to\_start   |
+| 11 | timer                   | relative\_minute\_to\_start |
+
+
+### DEVICE\_WASHTOWER
+
+### Main
+
+Empty
+
+
+### Sub (DRYER)
+
+|    | resources               | properties                  |
+|----|-------------------------|-----------------------------|
+|  1 | run\_state              | current\_state              |
+|  2 | operation               | dryer\_operation\_mode      |
+|  3 | remote\_control\_enable | remote\_control\_enabled    |
+|  4 | timer                   | remain\_hour                |
+|  5 | timer                   | remain\_minute              |
+|  6 | timer                   | total\_hour                 |
+|  7 | timer                   | total\_minute               |
+|  8 | timer                   | relative\_hour\_to\_stop    |
+|  9 | timer                   | relative\_minute\_to\_stop  |
+| 10 | timer                   | relative\_hour\_to\_start   |
+| 11 | timer                   | relative\_minute\_to\_start |
+
+
+### Sub (WASHER)
 
 |    | resources               | properties                  |
 |----|-------------------------|-----------------------------|
@@ -740,3 +872,32 @@ Empty
 | 17 | timer                 | relative\_minute\_to\_start              |
 | 18 | sleep\_timer          | sleep\_timer\_relative\_hour\_to\_stop   |
 | 19 | sleep\_timer          | sleep\_timer\_relative\_minute\_to\_stop |
+
+
+### DEVICE\_SHOE\_CARE
+
+### Main
+
+|    | resources          | properties               |
+|----|--------------------|--------------------------|
+|  1 | run\_state         | current\_state           |
+|  2 | operation          | operation\_mode          |
+|  3 | dual\_care\_enable | dual\_care\_enabled      |
+|  4 | reservation        | relative\_hour\_to\_stop |
+|  5 | reservation        | reserve\_enabled         |
+|  6 | mode               | keeping\_mode            |
+
+
+### Sub
+
+|    | resources   | properties                 |
+|----|-------------|----------------------------|
+|  1 | run\_state  | current\_state             |
+|  2 | course      | course\_name               |
+|  3 | course      | stop\_course               |
+|  4 | timer       | remain\_hour               |
+|  5 | timer       | remain\_minute             |
+|  6 | timer       | total\_hour                |
+|  7 | timer       | total\_minute              |
+|  8 | timer       | relative\_hour\_to\_stop   |
+|  9 | timer       | relative\_minute\_to\_stop |

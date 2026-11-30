@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.0.15 (2026-11-30)
+### Features
+* Add **ShoeCare** device support (shoe_care)
+
 ## 1.0.14 (2026-09-09)
 ### Security
 * Replace **pyOpenSSL** with **cryptography** for MQTT certificate signing request generation to address a security vulnerability

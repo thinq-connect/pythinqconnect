@@ -23,6 +23,7 @@ from .devices.oven import OvenDevice
 from .devices.plant_cultivator import PlantCultivatorDevice
 from .devices.refrigerator import RefrigeratorDevice
 from .devices.robot_cleaner import RobotCleanerDevice
+from .devices.shoe_care import ShoeCareDevice
 from .devices.stick_cleaner import StickCleanerDevice
 from .devices.styler import StylerDevice
 from .devices.system_boiler import SystemBoilerDevice
@@ -80,6 +81,7 @@ __all__ = [
     "ConnectBaseDevice",
     "ThinQMQTTClient",
     "VentilatorDevice",
+    "ShoeCareDevice",
     "USAGE_DAILY",
     "USAGE_MONTHLY",
 ]
