@@ -1,5 +1,14 @@
 # Release Notes
 
+## 1.0.16 (2026-12-30)
+### Features
+* Add **run state** property (air_conditioner): [#65](https://github.com/thinq-connect/pythinqconnect/issues/65)
+### Improvements
+* Add **DeviceDeletedError** and **NotConnectedDeviceError** to report deleted and disconnected devices separately from other API errors
+* Add **hour-based relative start/stop timer** control (air_conditioner, washtower dryer)
+### Fixes
+* Fix **relative stop timer** not being applied (air_conditioner)
+
 ## 1.0.15 (2026-11-30)
 ### Features
 * Add **ShoeCare** device support (shoe_care)

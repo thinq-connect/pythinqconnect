@@ -1,6 +1,6 @@
 """
-    * SPDX-FileCopyrightText: Copyright 2024 LG Electronics Inc.
-    * SPDX-License-Identifier: Apache-2.0
+* SPDX-FileCopyrightText: Copyright 2024 LG Electronics Inc.
+* SPDX-License-Identifier: Apache-2.0
 """
 
 # The extended api interface for Home Assistant.
@@ -52,6 +52,7 @@ from thinqconnect import (
     WineCellarDevice,
 )
 from thinqconnect.devices.const import Location
+from thinqconnect.thinq_api import NotConnectedDeviceError  # noqa: F401
 
 from .property import ActiveMode, PropertyHolder, PropertyOption
 from .specification import (
@@ -129,10 +130,6 @@ DEVICE_TYPE_API_MAP: Final = {
 }
 
 _LOGGER = logging.getLogger(__name__)
-
-
-class NotConnectedDeviceError(ThinQAPIException):
-    """The class that represents a not connectd exception for LG ThinQ Connect API."""
 
 
 class HABridge:
@@ -649,15 +646,9 @@ class HABridge:
 
     async def fetch_data(self) -> dict[str, PropertyState]:
         """Fetch data from API endpoint."""
-        try:
-            response = await self.device.thinq_api.async_get_device_status(
-                self.device.device_id
-            )
-        except ThinQAPIException as e:
-            if e.code == ThinQAPIErrorCodes.NOT_CONNECTED_DEVICE:
-                raise NotConnectedDeviceError(e.code, e.message, e.headers) from e
-            else:
-                raise
+        response = await self.device.thinq_api.async_get_device_status(
+            self.device.device_id
+        )
         if response is not None:
             self.device.set_status(response)
 
@@ -694,8 +685,15 @@ class HABridge:
         self, message: str | None
     ) -> dict[str, PropertyState] | None:
         """Update notification message manually."""
-        if message and (state := self.state_map.get(ThinQPropertyEx.NOTIFICATION)):
-            state.value = message.lower()
+        # The notification of a sub device is identified by its location,
+        # e.g. 'dryer_notification' for the dryer of a washtower.
+        idx = self._get_idx(ThinQPropertyEx.NOTIFICATION, self.sub_id)
+        if (
+            message
+            and (state := self.state_map.get(idx))
+            and (value := message.lower()) in (state.options or ())
+        ):
+            state.value = value
             return self.state_map
 
         return None
@@ -720,8 +718,7 @@ class HABridge:
         location_key = idx.split("_")[0]
         if location_key in Location:
             prefix = f"{location_key}_"
-            if idx.startswith(prefix):
-                idx = idx[len(prefix) :]
+            idx = idx.removeprefix(prefix)
         else:
             raise ThinQAPIException("0001", "Command is not supported.", {})
 
@@ -1001,7 +998,7 @@ async def _async_create_ha_bridges(
     try:
         profile = await thinq_api.async_get_device_profile(device_id)
     except Exception:
-        _LOGGER.error("Cannot create ConnectDevice no profile info:%s", device_info)
+        _LOGGER.debug("Cannot create ConnectDevice no profile info:%s", device_info)
         return []
 
     # Get a device energy profile from the server.

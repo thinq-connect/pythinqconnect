@@ -3,7 +3,7 @@
     * SPDX-License-Identifier: Apache-2.0
 """
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from .connect_device import ConnectBaseDevice, ConnectDeviceProfile
 from .const import Location, Property
@@ -48,17 +48,25 @@ class WasherDeviceSingle(WasherSubDevice):
 class DryerDeviceSingle(DryerDevice):
     """Washtower Dryer Single Device."""
 
+    _EXTEND_SET_FN_NAME: ClassVar[list] = ["set_relative_time_to_start", "set_relative_time_to_stop"]
+
     async def set_dryer_operation_mode(self, operation: str) -> dict | None:
         payload = self.profiles.get_enum_attribute_payload(Property.DRYER_OPERATION_MODE, operation)
         return await self._do_attribute_command({"dryer": {**payload}})
 
-    async def set_relative_time_to_start(self, hour: int) -> dict | None:
+    async def set_relative_hour_to_start(self, hour: int) -> dict | None:
         payload = self.profiles.get_range_attribute_payload(Property.RELATIVE_HOUR_TO_START, hour)
         return await self._do_attribute_command({"dryer": {**payload}})
 
-    async def set_relative_time_to_stop(self, hour: int) -> dict | None:
+    async def set_relative_hour_to_stop(self, hour: int) -> dict | None:
         payload = self.profiles.get_range_attribute_payload(Property.RELATIVE_HOUR_TO_STOP, hour)
         return await self._do_attribute_command({"dryer": {**payload}})
+
+    async def set_relative_time_to_start(self, hour: int) -> dict | None:
+        return await self.set_relative_hour_to_start(hour)
+
+    async def set_relative_time_to_stop(self, hour: int) -> dict | None:
+        return await self.set_relative_hour_to_stop(hour)
 
 
 @dataclass

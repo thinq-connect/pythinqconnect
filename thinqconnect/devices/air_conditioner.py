@@ -18,6 +18,7 @@ class AirConditionerProfile(ConnectDeviceProfile):
             resource_map={
                 "airConJobMode": Resource.AIR_CON_JOB_MODE,
                 "operation": Resource.OPERATION,
+                "runState": Resource.RUN_STATE,
                 "temperatureInUnits": Resource.TEMPERATURE,
                 "twoSetTemperature": Resource.TWO_SET_TEMPERATURE,
                 "twoSetTemperatureInUnits": Resource.TWO_SET_TEMPERATURE,
@@ -34,6 +35,7 @@ class AirConditionerProfile(ConnectDeviceProfile):
                 "airConJobMode": {
                     "currentJobMode": Property.CURRENT_JOB_MODE,
                 },
+                "runState": {"currentState": Property.CURRENT_STATE},
                 "operation": {
                     "airConOperationMode": Property.AIR_CON_OPERATION_MODE,
                     "airCleanOperationMode": Property.AIR_CLEAN_OPERATION_MODE,
@@ -209,6 +211,7 @@ class AirConditionerDevice(ConnectBaseDevice):
     """Air Conditioner Property."""
 
     PROFILE_TYPE = AirConditionerProfile
+    _EXTEND_SET_FN_NAME: ClassVar[list] = ["set_relative_hour_to_start", "set_relative_hour_to_stop"]
     _CUSTOM_SET_PROPERTY_NAME: ClassVar[dict[str, str]] = {
         Property.RELATIVE_HOUR_TO_START: "relative_time_to_start",
         Property.RELATIVE_MINUTE_TO_START: "relative_time_to_start",
@@ -400,9 +403,15 @@ class AirConditionerDevice(ConnectBaseDevice):
         return await self.do_multi_attribute_command(
             {
                 Property.RELATIVE_HOUR_TO_STOP: hour,
-                **({Property.RELATIVE_MINUTE_TO_STOP: minute} if minute != 0 else {}),
+                Property.RELATIVE_MINUTE_TO_STOP: minute,
             }
         )
+
+    async def set_relative_hour_to_start(self, hour: int) -> dict | None:
+        return await self.set_relative_time_to_start(hour, 0)
+
+    async def set_relative_hour_to_stop(self, hour: int) -> dict | None:
+        return await self.set_relative_time_to_stop(hour, 0)
 
     async def set_absolute_time_to_start(self, hour: int, minute: int) -> dict | None:
         return await self.do_multi_attribute_command(

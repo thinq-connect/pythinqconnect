@@ -10,7 +10,7 @@ import base64
 import logging
 import uuid
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 from aiohttp import ClientResponse, ClientSession
 from aiohttp.hdrs import METH_DELETE, METH_GET, METH_POST
@@ -93,6 +93,13 @@ error_code_mapping = {member.value: member.name for member in ThinQAPIErrorCodes
 class ThinQAPIException(Exception):
     """The class that represents an exception for LG ThinQ Connect API."""
 
+    _registry: ClassVar[dict[str, type["ThinQAPIException"]]] = {}
+
+    def __init_subclass__(cls, code: ThinQAPIErrorCodes | None = None, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if code is not None:
+            ThinQAPIException._registry[code.value] = cls
+
     def __init__(self, code: str, message: str, headers: dict):
         """Initialize the exception."""
         self.code = code
@@ -102,7 +109,25 @@ class ThinQAPIException(Exception):
         super().__init__(f"Error: {self.error_name} ({self.code}) - {self.message}")
 
     def __str__(self) -> str:
-        return f"ThinQAPIException: {self.error_name} ({self.code}) - {self.message}"
+        return f"{type(self).__name__}: {self.error_name} ({self.code}) - {self.message}"
+
+    @classmethod
+    def from_payload(cls, payload: Any, headers: dict) -> "ThinQAPIException":
+        """Create the exception that matches the error payload."""
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if not isinstance(error, dict):
+            error = {}
+        code = str(error.get("code", "unknown error code"))
+        exception_type = cls._registry.get(code, cls)
+        return exception_type(code, error.get("message", "unknown error message"), headers)
+
+
+class NotConnectedDeviceError(ThinQAPIException, code=ThinQAPIErrorCodes.NOT_CONNECTED_DEVICE):
+    """The class that represents a not connected exception for LG ThinQ Connect API."""
+
+
+class DeviceDeletedError(ThinQAPIException, code=ThinQAPIErrorCodes.ALREADY_DEVICE_DELETED):
+    """The class that represents a deleted device exception for LG ThinQ Connect API."""
 
 
 class ThinQApi:
@@ -330,11 +355,7 @@ class ThinQApi:
             if response.ok:
                 return payload.get("response")
             else:
-                raise ThinQAPIException(
-                    code=payload.get("error").get("code", "unknown error code"),
-                    message=payload.get("error").get("message", "unknown error message"),
-                    headers=headers,
-                )
+                raise ThinQAPIException.from_payload(payload, headers)
 
     def _generate_message_id(self) -> str:
         return base64.urlsafe_b64encode(uuid.uuid4().bytes)[:-2].decode("utf-8")

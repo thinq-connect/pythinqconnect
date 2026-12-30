@@ -38,7 +38,13 @@ from .devices.water_heater import WaterHeaterDevice
 from .devices.water_purifier import WaterPurifierDevice
 from .devices.wine_cellar import WineCellarDevice
 from .mqtt_client import ThinQMQTTClient
-from .thinq_api import ThinQApi, ThinQAPIErrorCodes, ThinQAPIException
+from .thinq_api import (
+    DeviceDeletedError,
+    NotConnectedDeviceError,
+    ThinQApi,
+    ThinQAPIErrorCodes,
+    ThinQAPIException,
+)
 
 __all__ = [
     "AirConditionerDevice",
@@ -73,6 +79,8 @@ __all__ = [
     "ThinQApi",
     "ThinQAPIErrorCodes",
     "ThinQAPIException",
+    "DeviceDeletedError",
+    "NotConnectedDeviceError",
     "Country",
     "BaseDevice",
     "DeviceType",

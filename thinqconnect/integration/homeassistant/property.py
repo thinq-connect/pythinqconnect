@@ -23,6 +23,9 @@ from thinqconnect.devices.const import Location
 from thinqconnect.devices.const import Property as ThinQProperty
 
 
+TEMPERATURE_NUMBER = "TEMPERATURE_NUMBER"
+
+
 class ActiveMode(Enum):
     """A list of mode that represents read-write mode of property/state."""
 
@@ -76,12 +79,10 @@ class PropertyHolder:
         """Retrieve a list of options from the given profile."""
         data = self._get_profile_data()
 
-        if (
-            self.api.device_type == DeviceType.KIMCHI_REFRIGERATOR
-            and self.key == ThinQProperty.TARGET_TEMPERATURE
-            and "TEMPERATURE_NUMBER" in data
-        ):
+        if self._has_temperature_number():
             # When it is TEMPERATURE_NUMBER, the options property returns None.
+            # If it is mixed with enum values, the value can be either a number
+            # or an enum, so it can't be represented as fixed options.
             return None
 
         if self.data_type == "enum" and isinstance(data, list):
@@ -123,6 +124,11 @@ class PropertyHolder:
     @property
     def unit(self) -> str | None:
         """Return the unit."""
+        if self._has_temperature_number():
+            # The unit of the mixed value with enum depends on the current value,
+            # see get_unit().
+            return "C" if self._get_profile_data() == [TEMPERATURE_NUMBER] else None
+
         if isinstance(unit := self.profile.get("unit"), dict) and isinstance(
             unit_value := unit.get("value"), dict
         ):
@@ -131,6 +137,16 @@ class PropertyHolder:
             )
 
         return str(unit) if unit else None
+
+    def _has_temperature_number(self) -> bool:
+        """Check whether the kimchi refrigerator's target temperature is numeric."""
+        data = self._get_profile_data()
+        return (
+            self.api.device_type == DeviceType.KIMCHI_REFRIGERATOR
+            and self.key == ThinQProperty.TARGET_TEMPERATURE
+            and isinstance(data, list)
+            and TEMPERATURE_NUMBER in data
+        )
 
     def _get_profile_data(self) -> Any | None:
         """Return the data of profile."""
@@ -192,13 +208,9 @@ class PropertyHolder:
         if status is None:
             return None
 
-        if (
-            self.api.device_type == DeviceType.KIMCHI_REFRIGERATOR
-            and self.key == ThinQProperty.TARGET_TEMPERATURE
-            and "TEMPERATURE_NUMBER" in self._get_profile_data()
-        ):
-            # When it is TEMPERATURE_NUMBER, the value returns it's own numeric type not str.
-            return status
+        if self._has_temperature_number():
+            # A number returns it's own numeric type not str.
+            return status if isinstance(status, (int, float)) else str(status).lower()
 
         if self.data_type in ["enum", "boolean"]:
             return str(status).lower()
@@ -218,6 +230,11 @@ class PropertyHolder:
             value := self.api.get_status(ThinQProperty(self.key)), dict
         ):
             return value.get("unit")
+
+        if self._has_temperature_number() and isinstance(
+            self.get_value(), (int, float)
+        ):
+            return "C"
 
         return self.unit
 
